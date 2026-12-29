@@ -7,6 +7,7 @@ import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
+import 'screens/splash_screen.dart';
 import 'services/auth_service.dart';
 import 'theme/app_theme.dart';
 
@@ -21,9 +22,18 @@ class _RainWaterAppState extends State<RainWaterApp> {
   final ThemeMode _themeMode = ThemeMode.system;
   final AuthService _authService = AuthService();
   int _selectedIndex = 0;
+  bool _showSplash = true;
   bool _isAuthenticated = false;
   bool _showRegister = false;
   bool _showForgotPassword = false;
+
+  bool _checkInitialAuth() {
+    try {
+      return _authService.currentUser != null;
+    } catch (_) {
+      return false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +50,15 @@ class _RainWaterAppState extends State<RainWaterApp> {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
-      home: _isAuthenticated
+      home: _showSplash
+          ? SplashScreen(
+              isAuthenticatedResolver: _checkInitialAuth,
+              onComplete: (authenticated) => setState(() {
+                _isAuthenticated = authenticated;
+                _showSplash = false;
+              }),
+            )
+          : _isAuthenticated
           ? Scaffold(
               body: IndexedStack(index: _selectedIndex, children: destinations),
               bottomNavigationBar: NavigationBar(
