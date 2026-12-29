@@ -21,7 +21,9 @@ void main() {
   testWidgets('Validates empty fields and mismatched passwords', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: RegisterScreen()));
 
-    await tester.tap(find.byKey(const Key('register_submit_button')));
+    final submitButton = find.byKey(const Key('register_submit_button'));
+    await tester.ensureVisible(submitButton);
+    await tester.tap(submitButton);
     await tester.pump();
 
     expect(find.text('Please enter your full name'), findsOneWidget);
@@ -48,7 +50,8 @@ void main() {
       find.byKey(const Key('register_confirm_password_field')),
       'different',
     );
-    await tester.tap(find.byKey(const Key('register_submit_button')));
+    await tester.ensureVisible(submitButton);
+    await tester.tap(submitButton);
     await tester.pump();
 
     expect(find.text('Passwords do not match'), findsOneWidget);
@@ -62,7 +65,9 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byKey(const Key('back_to_login_button')));
+    final backButton = find.byKey(const Key('back_to_login_button'));
+    await tester.ensureVisible(backButton);
+    await tester.tap(backButton);
     await tester.pump();
 
     expect(wentBack, isTrue);

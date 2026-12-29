@@ -45,7 +45,9 @@ void main() {
       MaterialApp(home: LoginScreen(onLoginSuccess: () => loggedIn = true)),
     );
 
-    await tester.tap(find.byKey(const Key('login_submit_button')));
+    final submitButton = find.byKey(const Key('login_submit_button'));
+    await tester.ensureVisible(submitButton);
+    await tester.tap(submitButton);
     await tester.pump();
 
     expect(find.text('Please enter your email address'), findsOneWidget);
@@ -60,7 +62,8 @@ void main() {
       find.byKey(const Key('login_password_field')),
       'secret123',
     );
-    await tester.tap(find.byKey(const Key('login_submit_button')));
+    await tester.ensureVisible(submitButton);
+    await tester.tap(submitButton);
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(loggedIn, isTrue);
@@ -79,8 +82,12 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byKey(const Key('forgot_password_button')));
-    await tester.tap(find.byKey(const Key('signup_nav_button')));
+    final forgotButton = find.byKey(const Key('forgot_password_button'));
+    await tester.ensureVisible(forgotButton);
+    await tester.tap(forgotButton);
+    final signUpButton = find.byKey(const Key('signup_nav_button'));
+    await tester.ensureVisible(signUpButton);
+    await tester.tap(signUpButton);
     await tester.pump();
 
     expect(forgotTapped, isTrue);
