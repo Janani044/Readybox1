@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/forgot_password_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/kit_categories_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/register_screen.dart';
@@ -41,7 +41,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
   Widget build(BuildContext context) {
     final destinations = <Widget>[
       DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
+      const KitCategoriesScreen(),
       const HistoryScreen(),
       const GuideScreen(),
     ];
