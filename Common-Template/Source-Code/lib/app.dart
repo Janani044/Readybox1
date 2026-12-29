@@ -6,6 +6,7 @@ import 'screens/forgot_password_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/auth_service.dart';
@@ -23,6 +24,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
   final AuthService _authService = AuthService();
   int _selectedIndex = 0;
   bool _showSplash = true;
+  bool _showOnboarding = true;
   bool _isAuthenticated = false;
   bool _showRegister = false;
   bool _showForgotPassword = false;
@@ -59,20 +61,25 @@ class _RainWaterAppState extends State<RainWaterApp> {
               }),
             )
           : _isAuthenticated
-          ? Scaffold(
-              body: IndexedStack(index: _selectedIndex, children: destinations),
-              bottomNavigationBar: NavigationBar(
-                selectedIndex: _selectedIndex,
-                onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-                destinations: const [
-                  NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-                  NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-                  NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-                  NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-                ],
-              ),
-            )
-          : _showForgotPassword
+              ? Scaffold(
+                  body: IndexedStack(index: _selectedIndex, children: destinations),
+                  bottomNavigationBar: NavigationBar(
+                    selectedIndex: _selectedIndex,
+                    onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                    destinations: const [
+                      NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
+                      NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
+                      NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
+                      NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
+                    ],
+                  ),
+                )
+              : _showOnboarding
+                  ? OnboardingScreen(
+                      onComplete: () =>
+                          setState(() => _showOnboarding = false),
+                    )
+                  : _showForgotPassword
               ? ForgotPasswordScreen(
                   authService: _authService,
                   onBackToLogin: () =>
