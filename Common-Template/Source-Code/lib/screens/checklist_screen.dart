@@ -58,12 +58,71 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
     _persistItem(updated);
   }
 
+  Future<void> _openItemDialog({int? editIndex}) async {
+    final existing = editIndex != null ? _items[editIndex] : null;
+    final result = await showDialog<ChecklistItem>(
+      context: context,
+      builder: (_) => _ItemDialog(existing: existing),
+    );
+    if (result == null || !mounted) return;
+
+    setState(() {
+      if (editIndex != null) {
+        _items[editIndex] = result;
+      } else {
+        _items.add(result);
+      }
+    });
+    _persistItem(result);
+  }
+
+  Future<void> _confirmDelete(int index) async {
+    final item = _items[index];
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete item?'),
+        content: Text('Remove "${item.name}" from your emergency checklist?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const Key('confirm_delete_button'),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFDC2626),
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+    setState(() => _items.removeAt(index));
+    final userId = widget.userId;
+    final service = widget.checklistService;
+    if (userId != null && service != null) {
+      await service.deleteItem(userId, item.id);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final percent = '${(_progress * 100).round()}%';
 
     return Scaffold(
       backgroundColor: AppTheme.surfaceLight,
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('add_item_fab'),
+        onPressed: () => _openItemDialog(),
+        backgroundColor: AppTheme.teal,
+        foregroundColor: AppTheme.white,
+        icon: const Icon(Icons.add),
+        label: const Text('Add Item'),
+      ),
       appBar: AppBar(
         title: const Text(
           'Emergency Checklist',
@@ -230,6 +289,20 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
                           color: AppTheme.teal,
                           onPressed: () => _updateQuantity(index, 1),
                         ),
+                        IconButton(
+                          key: Key('edit_${item.id}'),
+                          tooltip: 'Edit item',
+                          icon: const Icon(Icons.edit_outlined, size: 20),
+                          color: AppTheme.navy,
+                          onPressed: () => _openItemDialog(editIndex: index),
+                        ),
+                        IconButton(
+                          key: Key('delete_${item.id}'),
+                          tooltip: 'Delete item',
+                          icon: const Icon(Icons.delete_outline, size: 20),
+                          color: const Color(0xFFDC2626),
+                          onPressed: () => _confirmDelete(index),
+                        ),
                       ],
                     ),
                   );
@@ -239,6 +312,110 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ItemDialog extends StatefulWidget {
+  const _ItemDialog({this.existing});
+
+  final ChecklistItem? existing;
+
+  @override
+  State<_ItemDialog> createState() => _ItemDialogState();
+}
+
+class _ItemDialogState extends State<_ItemDialog> {
+  static const List<String> _categories = [
+    'Food',
+    'Water',
+    'First Aid',
+    'Documents',
+    'Communication',
+    'Clothing',
+    'Hygiene',
+  ];
+
+  late final TextEditingController _nameController;
+  late final TextEditingController _qtyController;
+  late String _category;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.existing?.name ?? '');
+    _qtyController = TextEditingController(
+      text: (widget.existing?.quantity ?? 1).toString(),
+    );
+    final initialCat = widget.existing?.category ?? 'Food';
+    _category = _categories.contains(initialCat) ? initialCat : _categories.first;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _qtyController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final existing = widget.existing;
+    return AlertDialog(
+      title: Text(existing == null ? 'Add Kit Item' : 'Edit Kit Item'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            key: const Key('item_name_input'),
+            controller: _nameController,
+            decoration: const InputDecoration(labelText: 'Item name'),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            initialValue: _category,
+            decoration: const InputDecoration(labelText: 'Category'),
+            items: _categories
+                .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                .toList(),
+            onChanged: (value) {
+              if (value != null) setState(() => _category = value);
+            },
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('item_qty_input'),
+            controller: _qtyController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Quantity'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          key: const Key('save_item_button'),
+          onPressed: () {
+            final name = _nameController.text.trim();
+            if (name.isEmpty) return;
+            final qty =
+                (int.tryParse(_qtyController.text.trim()) ?? 1).clamp(1, 99);
+            final item = (existing ??
+                    ChecklistItem(
+                      id: 'item_${DateTime.now().microsecondsSinceEpoch}',
+                      name: name,
+                      category: _category,
+                      quantity: qty,
+                    ))
+                .copyWith(name: name, category: _category, quantity: qty);
+            Navigator.of(context).pop(item);
+          },
+          child: Text(existing == null ? 'Add' : 'Save'),
+        ),
+      ],
     );
   }
 }

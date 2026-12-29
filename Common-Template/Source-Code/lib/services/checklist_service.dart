@@ -40,6 +40,14 @@ class ChecklistService {
     }
   }
 
+  Future<void> deleteItem(String userId, String itemId) async {
+    try {
+      await _collection(userId).doc(itemId).delete();
+    } catch (_) {
+      // Allow offline/local UI updates when Firestore is not configured.
+    }
+  }
+
   Future<void> saveAll(String userId, List<ChecklistItem> items) async {
     try {
       final batch = _db.batch();

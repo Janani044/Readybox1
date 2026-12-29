@@ -64,4 +64,48 @@ void main() {
     await tester.pump();
     expect(find.text('2'), findsOneWidget);
   });
+
+  testWidgets('ChecklistScreen adds, edits, and deletes items with confirmation',
+      (tester) async {
+    const items = [
+      ChecklistItem(
+        id: 'water',
+        name: 'Drinking Water',
+        category: 'Water',
+        quantity: 2,
+      ),
+    ];
+
+    await tester.pumpWidget(
+      const MaterialApp(home: ChecklistScreen(initialItems: items)),
+    );
+
+    // Add item
+    await tester.tap(find.byKey(const Key('add_item_fab')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('item_name_input')), 'Radio');
+    await tester.enterText(find.byKey(const Key('item_qty_input')), '1');
+    await tester.tap(find.byKey(const Key('save_item_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Radio'), findsOneWidget);
+
+    // Edit item
+    await tester.tap(find.byKey(const Key('edit_water')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('item_name_input')),
+      'Bottled Water',
+    );
+    await tester.tap(find.byKey(const Key('save_item_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bottled Water'), findsOneWidget);
+
+    // Delete item with confirmation dialog
+    await tester.tap(find.byKey(const Key('delete_water')));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete item?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('confirm_delete_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bottled Water'), findsNothing);
+  });
 }
