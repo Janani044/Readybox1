@@ -5,6 +5,8 @@ import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/register_screen.dart';
+import 'services/auth_service.dart';
 import 'theme/app_theme.dart';
 
 class RainWaterApp extends StatefulWidget {
@@ -16,8 +18,10 @@ class RainWaterApp extends StatefulWidget {
 
 class _RainWaterAppState extends State<RainWaterApp> {
   final ThemeMode _themeMode = ThemeMode.system;
+  final AuthService _authService = AuthService();
   int _selectedIndex = 0;
   bool _isAuthenticated = false;
+  bool _showRegister = false;
 
   @override
   Widget build(BuildContext context) {
@@ -48,9 +52,19 @@ class _RainWaterAppState extends State<RainWaterApp> {
                 ],
               ),
             )
-          : LoginScreen(
-              onLoginSuccess: () => setState(() => _isAuthenticated = true),
-            ),
+          : _showRegister
+              ? RegisterScreen(
+                  authService: _authService,
+                  onRegisterSuccess: () => setState(() {
+                    _isAuthenticated = true;
+                    _showRegister = false;
+                  }),
+                  onBackToLogin: () => setState(() => _showRegister = false),
+                )
+              : LoginScreen(
+                  onLoginSuccess: () => setState(() => _isAuthenticated = true),
+                  onSignUp: () => setState(() => _showRegister = true),
+                ),
     );
   }
 }
