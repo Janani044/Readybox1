@@ -24,7 +24,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
   bool _isSubmitting = false;
   String? _errorMessage;
 
@@ -35,6 +37,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
@@ -153,15 +156,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         key: const Key('register_password_field'),
                         controller: _passwordController,
                         obscureText: _obscurePassword,
-                        textInputAction: TextInputAction.done,
+                        textInputAction: TextInputAction.next,
                         validator: (v) => (v == null || v.length < 6)
                             ? 'Password must be at least 6 characters'
                             : null,
-                        onFieldSubmitted: (_) => _submit(),
                         decoration: _decoration(
                           'Password',
                           Icons.lock_outline,
                           suffixIcon: IconButton(
+                            key: const Key('register_toggle_password'),
+                            tooltip: _obscurePassword
+                                ? 'Show password'
+                                : 'Hide password',
                             icon: Icon(
                               _obscurePassword
                                   ? Icons.visibility_outlined
@@ -170,6 +176,43 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             onPressed: () => setState(
                               () => _obscurePassword = !_obscurePassword,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        key: const Key('register_confirm_password_field'),
+                        controller: _confirmPasswordController,
+                        obscureText: _obscureConfirmPassword,
+                        textInputAction: TextInputAction.done,
+                        validator: (v) {
+                          if (v == null || v.isEmpty) {
+                            return 'Please confirm your password';
+                          }
+                          if (v != _passwordController.text) {
+                            return 'Passwords do not match';
+                          }
+                          return null;
+                        },
+                        onFieldSubmitted: (_) => _submit(),
+                        decoration: _decoration(
+                          'Confirm password',
+                          Icons.lock_reset_outlined,
+                          suffixIcon: IconButton(
+                            key: const Key('register_toggle_confirm_password'),
+                            tooltip: _obscureConfirmPassword
+                                ? 'Show confirm password'
+                                : 'Hide confirm password',
+                            icon: Icon(
+                              _obscureConfirmPassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              color: AppTheme.navy,
+                            ),
+                            onPressed: () => setState(
+                              () => _obscureConfirmPassword =
+                                  !_obscureConfirmPassword,
                             ),
                           ),
                         ),
