@@ -10,6 +10,18 @@ class DisasterGuide {
     required this.beforeSteps,
     required this.duringSteps,
     required this.afterSteps,
+    this.precautions = const [
+      'Keep your emergency kit accessible and updated.',
+      'Monitor official local weather and safety advisories.',
+    ],
+    this.dos = const [
+      'Stay calm and follow official evacuation orders.',
+      'Check on family members and vulnerable neighbors.',
+    ],
+    this.donts = const [
+      'Do not spread unverified rumors or panic.',
+      'Do not take unnecessary risks in hazardous zones.',
+    ],
   });
 
   final String id;
@@ -20,6 +32,9 @@ class DisasterGuide {
   final List<String> beforeSteps;
   final List<String> duringSteps;
   final List<String> afterSteps;
+  final List<String> precautions;
+  final List<String> dos;
+  final List<String> donts;
 
   static const List<DisasterGuide> defaults = [
     DisasterGuide(

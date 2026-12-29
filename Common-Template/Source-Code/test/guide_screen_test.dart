@@ -36,5 +36,26 @@ void main() {
     expect(find.text('Before'), findsOneWidget);
     expect(find.text('During'), findsOneWidget);
     expect(find.text('After'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Precautions'),
+      150,
+      scrollable: find.byType(Scrollable),
+    );
+    expect(find.text('Precautions'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text("Do's"),
+      150,
+      scrollable: find.byType(Scrollable),
+    );
+    expect(find.text("Do's"), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text("Don'ts"),
+      150,
+      scrollable: find.byType(Scrollable),
+    );
+    expect(find.text("Don'ts"), findsOneWidget);
   });
 }
