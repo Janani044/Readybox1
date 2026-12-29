@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/forgot_password_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/login_screen.dart';
@@ -22,6 +23,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
   int _selectedIndex = 0;
   bool _isAuthenticated = false;
   bool _showRegister = false;
+  bool _showForgotPassword = false;
 
   @override
   Widget build(BuildContext context) {
@@ -52,19 +54,28 @@ class _RainWaterAppState extends State<RainWaterApp> {
                 ],
               ),
             )
-          : _showRegister
-              ? RegisterScreen(
+          : _showForgotPassword
+              ? ForgotPasswordScreen(
                   authService: _authService,
-                  onRegisterSuccess: () => setState(() {
-                    _isAuthenticated = true;
-                    _showRegister = false;
-                  }),
-                  onBackToLogin: () => setState(() => _showRegister = false),
+                  onBackToLogin: () =>
+                      setState(() => _showForgotPassword = false),
                 )
-              : LoginScreen(
-                  onLoginSuccess: () => setState(() => _isAuthenticated = true),
-                  onSignUp: () => setState(() => _showRegister = true),
-                ),
+              : _showRegister
+                  ? RegisterScreen(
+                      authService: _authService,
+                      onRegisterSuccess: () => setState(() {
+                        _isAuthenticated = true;
+                        _showRegister = false;
+                      }),
+                      onBackToLogin: () => setState(() => _showRegister = false),
+                    )
+                  : LoginScreen(
+                      onLoginSuccess: () =>
+                          setState(() => _isAuthenticated = true),
+                      onSignUp: () => setState(() => _showRegister = true),
+                      onForgotPassword: () =>
+                          setState(() => _showForgotPassword = true),
+                    ),
     );
   }
 }
