@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/alerts_screen.dart';
+import 'screens/checklist_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/emergency_contacts_screen.dart';
+import 'screens/first_aid_screen.dart';
 import 'screens/forgot_password_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/kit_categories_screen.dart';
@@ -40,7 +43,41 @@ class _RainWaterAppState extends State<RainWaterApp> {
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
+      Builder(
+        builder: (navContext) => DashboardScreen(
+          onCalculate: () => setState(() => _selectedIndex = 1),
+          onQuickAction: (action) {
+            if (action == 'Emergency Kit') {
+              setState(() => _selectedIndex = 1);
+            } else if (action == 'Checklist') {
+              Navigator.of(navContext).push(
+                MaterialPageRoute<void>(builder: (_) => const ChecklistScreen()),
+              );
+            } else if (action == 'Alerts') {
+              setState(() => _selectedIndex = 2);
+            } else if (action == 'Contacts') {
+              Navigator.of(navContext).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const EmergencyContactsScreen(),
+                ),
+              );
+            }
+          },
+          onEmergencyShortcut: (shortcut) {
+            if (shortcut == 'First Aid Quick Guide') {
+              Navigator.of(navContext).push(
+                MaterialPageRoute<void>(builder: (_) => const FirstAidScreen()),
+              );
+            } else {
+              Navigator.of(navContext).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const EmergencyContactsScreen(),
+                ),
+              );
+            }
+          },
+        ),
+      ),
       const KitCategoriesScreen(),
       const AlertsScreen(),
       const GuideScreen(),
