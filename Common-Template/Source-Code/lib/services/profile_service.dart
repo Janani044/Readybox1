@@ -4,7 +4,8 @@ import '../models/user_profile.dart';
 
 /// Reads and writes user profile details under `users/{uid}` in Cloud Firestore.
 class ProfileService {
-  ProfileService({FirebaseFirestore? firestore}) : _firestore = firestore;
+  ProfileService({FirebaseFirestore? firestore})
+      : _firestore = firestore; // ignore: prefer_initializing_formals
 
   final FirebaseFirestore? _firestore;
 

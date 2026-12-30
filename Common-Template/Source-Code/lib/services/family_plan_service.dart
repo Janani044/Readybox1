@@ -5,7 +5,8 @@ import '../models/family_plan.dart';
 /// Persists a user's family preparedness plan securely under
 /// `users/{userId}/family_plan/default` in Cloud Firestore.
 class FamilyPlanService {
-  FamilyPlanService({FirebaseFirestore? firestore}) : _firestore = firestore;
+  FamilyPlanService({FirebaseFirestore? firestore})
+      : _firestore = firestore; // ignore: prefer_initializing_formals
 
   final FirebaseFirestore? _firestore;
 

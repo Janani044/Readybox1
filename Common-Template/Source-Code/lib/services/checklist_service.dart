@@ -5,7 +5,8 @@ import '../models/checklist_item.dart';
 /// Persists emergency checklist items to Cloud Firestore under
 /// `users/{userId}/checklist/{itemId}`.
 class ChecklistService {
-  ChecklistService({FirebaseFirestore? firestore}) : _firestore = firestore;
+  ChecklistService({FirebaseFirestore? firestore})
+      : _firestore = firestore; // ignore: prefer_initializing_formals
 
   final FirebaseFirestore? _firestore;
 

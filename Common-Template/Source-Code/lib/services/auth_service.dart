@@ -17,8 +17,8 @@ class AuthService {
   AuthService({
     FirebaseAuth? auth,
     FirebaseFirestore? firestore,
-  })  : _auth = auth,
-        _firestore = firestore;
+  })  : _auth = auth, // ignore: prefer_initializing_formals
+        _firestore = firestore; // ignore: prefer_initializing_formals
 
   final FirebaseAuth? _auth;
   final FirebaseFirestore? _firestore;
