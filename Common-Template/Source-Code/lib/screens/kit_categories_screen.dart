@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/kit_category.dart';
 import '../theme/app_theme.dart';
+import 'checklist_screen.dart';
 
 class KitCategoriesScreen extends StatelessWidget {
   const KitCategoriesScreen({
@@ -49,8 +50,10 @@ class KitCategoriesScreen extends StatelessWidget {
                     if (onCategoryTap != null) {
                       onCategoryTap!(category);
                     } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('${category.name} kit opened')),
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ChecklistScreen(),
+                        ),
                       );
                     }
                   },
