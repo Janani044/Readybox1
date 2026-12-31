@@ -1,16 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({
     super.key,
-    this.authService,
     this.onBackToLogin,
   });
 
-  final AuthService? authService;
   final VoidCallback? onBackToLogin;
 
   @override
@@ -22,9 +19,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _emailController = TextEditingController();
   bool _isSubmitting = false;
   String? _successMessage;
-  String? _errorMessage;
-
-  AuthService get _authService => widget.authService ?? AuthService();
 
   @override
   void dispose() {
@@ -48,23 +42,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     setState(() {
       _isSubmitting = true;
       _successMessage = null;
-      _errorMessage = null;
     });
-    try {
-      await _authService.sendPasswordResetEmail(_emailController.text);
-      if (!mounted) return;
-      setState(() {
-        _successMessage =
-            'Password reset email sent. Check your inbox and follow the verification link.';
-      });
-    } on AuthFailure catch (e) {
-      if (!mounted) return;
-      setState(() => _errorMessage = e.message);
-    } finally {
-      if (mounted) {
-        setState(() => _isSubmitting = false);
-      }
-    }
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    if (!mounted) return;
+    setState(() {
+      _isSubmitting = false;
+      _successMessage =
+          'Password reset link sent to your email (demo mode).';
+    });
   }
 
   @override
@@ -127,25 +112,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               color: Color(0xFF115E59),
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                      if (_errorMessage != null) ...[
-                        const SizedBox(height: 16),
-                        Container(
-                          key: const Key('reset_error_banner'),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFEE2E2),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            _errorMessage!,
-                            style: const TextStyle(
-                              color: Color(0xFF991B1B),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),

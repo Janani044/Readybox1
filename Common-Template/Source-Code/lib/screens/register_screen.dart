@@ -1,17 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({
     super.key,
-    this.authService,
     this.onRegisterSuccess,
     this.onBackToLogin,
   });
 
-  final AuthService? authService;
   final VoidCallback? onRegisterSuccess;
   final VoidCallback? onBackToLogin;
 
@@ -28,9 +25,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _isSubmitting = false;
-  String? _errorMessage;
-
-  AuthService get _authService => widget.authService ?? AuthService();
 
   @override
   void dispose() {
@@ -43,26 +37,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() {
-      _isSubmitting = true;
-      _errorMessage = null;
-    });
-    try {
-      await _authService.registerWithEmail(
-        fullName: _nameController.text,
-        email: _emailController.text,
-        password: _passwordController.text,
-      );
-      if (!mounted) return;
-      widget.onRegisterSuccess?.call();
-    } on AuthFailure catch (e) {
-      if (!mounted) return;
-      setState(() => _errorMessage = e.message);
-    } finally {
-      if (mounted) {
-        setState(() => _isSubmitting = false);
-      }
-    }
+    setState(() => _isSubmitting = true);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+    widget.onRegisterSuccess?.call();
   }
 
   @override
@@ -107,24 +86,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         'Join ReadyBox to sync your preparedness plan',
                         style: TextStyle(fontSize: 15, color: Color(0xFF475569)),
                       ),
-                      if (_errorMessage != null) ...[
-                        const SizedBox(height: 16),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFEE2E2),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            _errorMessage!,
-                            style: const TextStyle(
-                              color: Color(0xFF991B1B),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
                       const SizedBox(height: 22),
                       TextFormField(
                         key: const Key('register_name_field'),

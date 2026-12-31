@@ -12,7 +12,6 @@ import 'screens/login_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/splash_screen.dart';
-import 'services/auth_service.dart';
 import 'theme/app_theme.dart';
 
 class RainWaterApp extends StatefulWidget {
@@ -24,7 +23,6 @@ class RainWaterApp extends StatefulWidget {
 
 class _RainWaterAppState extends State<RainWaterApp> {
   final ThemeMode _themeMode = ThemeMode.system;
-  final AuthService _authService = AuthService();
   int _selectedIndex = 0;
   bool _showSplash = true;
   bool _showOnboarding = true;
@@ -32,13 +30,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
   bool _showRegister = false;
   bool _showForgotPassword = false;
 
-  bool _checkInitialAuth() {
-    try {
-      return _authService.currentUser != null;
-    } catch (_) {
-      return false;
-    }
-  }
+  bool _checkInitialAuth() => false;
 
   @override
   Widget build(BuildContext context) {
@@ -117,20 +109,19 @@ class _RainWaterAppState extends State<RainWaterApp> {
                           setState(() => _showOnboarding = false),
                     )
                   : _showForgotPassword
-              ? ForgotPasswordScreen(
-                  authService: _authService,
-                  onBackToLogin: () =>
-                      setState(() => _showForgotPassword = false),
-                )
-              : _showRegister
-                  ? RegisterScreen(
-                      authService: _authService,
-                      onRegisterSuccess: () => setState(() {
-                        _isAuthenticated = true;
-                        _showRegister = false;
-                      }),
-                      onBackToLogin: () => setState(() => _showRegister = false),
-                    )
+                      ? ForgotPasswordScreen(
+                          onBackToLogin: () =>
+                              setState(() => _showForgotPassword = false),
+                        )
+                      : _showRegister
+                          ? RegisterScreen(
+                              onRegisterSuccess: () => setState(() {
+                                _isAuthenticated = true;
+                                _showRegister = false;
+                              }),
+                              onBackToLogin: () =>
+                                  setState(() => _showRegister = false),
+                            )
                   : LoginScreen(
                       onLoginSuccess: () =>
                           setState(() => _isAuthenticated = true),
